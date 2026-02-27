@@ -1,0 +1,5 @@
+# Ignore generated Excel files
+*.xlsx
+# Ignore Python cache
+__pycache__/
+*.pyc
