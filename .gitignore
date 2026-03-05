@@ -30,3 +30,13 @@ book.epub
 book.mobi
 
 .idea
+
+# Python compilation files
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyc
+*.pyo
+
+# Excel files
+*.xlsx
