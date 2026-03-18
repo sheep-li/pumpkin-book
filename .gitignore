@@ -30,3 +30,8 @@ book.epub
 book.mobi
 
 .idea
+
+# Output and mock data
+*.xlsx
+__pycache__/
+*.pyc
