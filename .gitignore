@@ -30,3 +30,8 @@ book.epub
 book.mobi
 
 .idea
+
+# Soft sensing outputs
+*.xlsx
+*.pyc
+__pycache__/
