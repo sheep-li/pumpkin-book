@@ -30,3 +30,6 @@ book.epub
 book.mobi
 
 .idea
+*.xlsx
+*.pyc
+__pycache__/
