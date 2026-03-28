@@ -30,3 +30,14 @@ book.epub
 book.mobi
 
 .idea
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Excel files generated during execution
+*.xlsx
+
+# Dummy script
+test_dummy_data.py
