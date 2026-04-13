@@ -1,0 +1,6 @@
+pandas
+openpyxl
+numpy
+gradio
+scikit-learn
+torch
