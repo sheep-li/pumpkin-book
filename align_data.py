@@ -1,0 +1,82 @@
+import argparse
+import pandas as pd
+import numpy as np
+
+def find_time_column(df):
+    keywords = ['time', 'date', 'timestamp', '时间', '日期']
+    for col in df.columns:
+        if pd.api.types.is_datetime64_any_dtype(df[col]):
+            return col
+
+    for col in df.columns:
+        col_lower = str(col).lower()
+        if any(keyword in col_lower for keyword in keywords):
+            try:
+                # Test parsing the first 10 rows
+                if not pd.api.types.is_numeric_dtype(df[col]):
+                    pd.to_datetime(df[col].head(10))
+                    return col
+            except:
+                pass
+    return None
+
+def align_data(lab_file, rt_file, output_file):
+    # Load data
+    lab_df = pd.read_excel(lab_file)
+    rt_df = pd.read_excel(rt_file)
+
+    # Find time columns
+    lab_time_col = find_time_column(lab_df)
+    rt_time_col = find_time_column(rt_df)
+
+    if not lab_time_col:
+        raise ValueError("Could not automatically identify the time column in the laboratory data file.")
+    if not rt_time_col:
+        raise ValueError("Could not automatically identify the time column in the real-time data file.")
+
+    # Convert to datetime
+    lab_df[lab_time_col] = pd.to_datetime(lab_df[lab_time_col], errors='coerce')
+    rt_df[rt_time_col] = pd.to_datetime(rt_df[rt_time_col], errors='coerce')
+
+    # Drop NaT
+    lab_df = lab_df.dropna(subset=[lab_time_col])
+    rt_df = rt_df.dropna(subset=[rt_time_col])
+
+    # Sort by time
+    lab_df = lab_df.sort_values(by=lab_time_col)
+    rt_df = rt_df.sort_values(by=rt_time_col)
+
+    # Perform merge_asof
+    rt_cols_to_check = [col for col in rt_df.columns if col != rt_time_col]
+
+    merged_df = pd.merge_asof(
+        lab_df,
+        rt_df,
+        left_on=lab_time_col,
+        right_on=rt_time_col,
+        direction='backward',
+        suffixes=('', '_rt')
+    )
+
+    # Handle unmatched rows
+    rt_cols_in_merged = [c + '_rt' if c in lab_df.columns and c != lab_time_col else c for c in rt_cols_to_check]
+    # Drop rows where all real-time columns are NaN
+    if rt_cols_in_merged:
+        merged_df = merged_df.dropna(subset=rt_cols_in_merged, how='all')
+
+    # Save to Excel
+    merged_df.to_excel(output_file, index=False)
+    print(f"Successfully aligned data and saved to {output_file}")
+
+def main():
+    parser = argparse.ArgumentParser(description="Align laboratory and real-time data based on timestamps.")
+    parser.add_argument("lab_data_file", help="Path to the laboratory data .xlsx file.")
+    parser.add_argument("rt_data_file", help="Path to the real-time data .xlsx file.")
+    parser.add_argument("-o", "--output", dest="output_file", required=True, help="Path for the output .xlsx file.")
+
+    args = parser.parse_args()
+
+    align_data(args.lab_data_file, args.rt_data_file, args.output_file)
+
+if __name__ == "__main__":
+    main()
